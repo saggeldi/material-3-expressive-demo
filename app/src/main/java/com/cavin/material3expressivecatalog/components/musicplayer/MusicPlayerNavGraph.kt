@@ -15,6 +15,8 @@
  */
 package com.cavin.material3expressivecatalog.components.musicplayer
 
+import android.media.MediaPlayer
+import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.EntryProviderBuilder
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entry
@@ -22,6 +24,12 @@ import com.cavin.material3expressivecatalog.navigation.MusicRoutes
 
 fun EntryProviderBuilder<NavKey>.musicPlayerNavGraph() {
     entry<MusicRoutes.MusicRoute> {
-        MusicList()
+        val mediaPlayer = remember {
+            MediaPlayer()
+        }
+        MusicPlayer(
+            songs.first(),
+            mediaPlayer
+        )
     }
 }

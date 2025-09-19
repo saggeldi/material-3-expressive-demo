@@ -31,8 +31,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Material3ExpressiveCatalogTheme {
-                AdaptiveDemo()
-//                AppNavigation()
+//                AdaptiveDemo()
+                AppNavigation()
             }
         }
     }

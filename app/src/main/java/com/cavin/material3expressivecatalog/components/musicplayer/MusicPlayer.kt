@@ -121,7 +121,7 @@ data class Song(
 )
 
 @Composable
-fun MusicPlayer(song: Song) {
+fun MusicPlayer(song: Song, mediaPlayer: MediaPlayer?) {
     val context = LocalContext.current
     val options = listOf("Orginal", "Turkmen")
     val unCheckedIcons =
@@ -132,41 +132,39 @@ fun MusicPlayer(song: Song) {
     var isPlaying by remember { mutableStateOf(false) }
     var currentPosition by remember { mutableLongStateOf(0L) }
     var duration by remember { mutableLongStateOf(0L) }
-    var progress by remember { mutableFloatStateOf(0f) }
+    var progress by remember { mutableFloatStateOf(0.5f) }
     
-    val mediaPlayer = remember {
-        MediaPlayer()
-    }
+
     
     LaunchedEffect(selectedIndex) {
-        val currentPos = if (mediaPlayer.isPlaying) {
+        val currentPos = if (mediaPlayer?.isPlaying == true) {
             mediaPlayer.currentPosition.toLong()
         } else {
             currentPosition
         }
         
-        mediaPlayer.stop()
-        mediaPlayer.reset()
+        mediaPlayer?.stop()
+        mediaPlayer?.reset()
         
         val musicResource = if (selectedIndex == 0) song.originalMusic else song.turkmenMusic
         val uri = android.net.Uri.parse("android.resource://${context.packageName}/$musicResource")
-        mediaPlayer.setDataSource(context, uri)
-        mediaPlayer.prepare()
+        mediaPlayer?.setDataSource(context, uri)
+        mediaPlayer?.prepare()
         
-        duration = mediaPlayer.duration.toLong()
+        duration = mediaPlayer?.duration?.toLong()?:0L
         
         if (currentPos > 0 && currentPos < duration) {
-            mediaPlayer.seekTo(currentPos.toInt())
+            mediaPlayer?.seekTo(currentPos.toInt())
             currentPosition = currentPos
         }
         
         if (isPlaying) {
-            mediaPlayer.start()
+            mediaPlayer?.start()
         }
     }
     
     LaunchedEffect(mediaPlayer, isPlaying) {
-        while (isPlaying && mediaPlayer.isPlaying) {
+        while (isPlaying && mediaPlayer?.isPlaying == true) {
             currentPosition = mediaPlayer.currentPosition.toLong()
             progress = if (duration > 0) currentPosition.toFloat() / duration else 0f
             delay(1000)
@@ -175,16 +173,16 @@ fun MusicPlayer(song: Song) {
     
     DisposableEffect(mediaPlayer) {
         onDispose {
-            mediaPlayer.release()
+            mediaPlayer?.release()
         }
     }
     
     val togglePlayPause = {
         if (isPlaying) {
-            mediaPlayer.pause()
+            mediaPlayer?.pause()
             isPlaying = false
         } else {
-            mediaPlayer.start()
+            mediaPlayer?.start()
             isPlaying = true
         }
     }
@@ -476,7 +474,7 @@ val songs = listOf<Song>(
         turkmenName = "Ahmet Dam Dam",
         turkmenGenre = "Toy aydymlary",
         turkmenAuthor = "Ahmet",
-        turkmenImage = R.drawable.three,
+        turkmenImage = R.drawable.damdam,
         turkmenMusic = R.raw.damdam
     ),
     Song(
@@ -732,7 +730,9 @@ fun MusicList() {
 @Composable
 fun MusicPlayerPreview() {
     Material3ExpressiveCatalogTheme {
-        MusicPlayer(songs.first())
+        MusicPlayer(songs.first().copy(
+            image = R.drawable.demo
+        ), null)
     }
 }
 

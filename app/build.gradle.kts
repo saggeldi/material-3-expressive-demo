@@ -35,8 +35,8 @@ android {
         val versionNameFile = rootProject.file("version.txt")
         versionName = versionNameFile.readText().trim()
 
-        val versionCodeFromGit = "git rev-list --count HEAD".runCommand(rootDir).toInt()
-        versionCode = versionCodeFromGit
+//        val versionCodeFromGit = "git rev-list --count HEAD".runCommand(rootDir).toInt()
+        versionCode = 1
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
